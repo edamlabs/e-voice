@@ -48,7 +48,7 @@ requires-dist = [
 dev = [
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.6" },
-    { name = "ty", specifier = ">=0.0.113" },
+    { name = "ty", specifier = ">=0.0.114" },
 ]
 
 [[package]]
