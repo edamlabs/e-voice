@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28@sha256:bb22d9815c728170f72750f4e5b0d672e06176142e1d602c7e66c050100b7e5b
+# syntax=docker/dockerfile:1.29@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # TTS service alone (e-voice:tts, :5600): binary e-voice-tts, manifest evoice/tts/models.toml. Defaults
 # to Qwen3 (public weights, installed by `pull`); Pocket needs the local exports of `make pocket`, which
 # the compose `tts-pull` service mounts (EVOICE_TTS__SYNTH__BACKEND=pocket to use them).
@@ -6,7 +6,7 @@
 
 ##### BASES #####
 ARG CHEF=lukemathwalker/cargo-chef:latest-rust-1.100-slim-trixie@sha256:4d92a0744e1fc09016839c7658af38a00157c8d542a1684b32ce60f9a364fd31
-ARG RUNTIME=debian:trixie-slim@sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4
+ARG RUNTIME=debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 ##### TOOLCHAIN #####
 FROM ${CHEF} AS chef
