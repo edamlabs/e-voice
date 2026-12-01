@@ -38,7 +38,7 @@ ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "l
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "stream"], optional = true }
 rubato = "5.1.0"
 serde = { version = "1.0.229", features = ["derive"] }
-sha2 = { version = "0.11.1", optional = true }
+sha2 = { version = "0.11.3", optional = true }
 sherpa-onnx = { version = "1.13.8", default-features = false, features = ["shared"], optional = true }
 symphonia = { version = "0.6.1", default-features = false, features = ["wav", "pcm", "mp3", "aac", "isomp4", "flac", "ogg", "vorbis", "mkv", "opt-simd"], optional = true }
 symphonia-adapter-libopus = { version = "0.3.0", optional = true }
