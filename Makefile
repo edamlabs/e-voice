@@ -42,7 +42,7 @@ HOST_MSYS = windows
 HOST_CYGWIN = windows
 PLATFORM = $(or $(filter ubuntu mac windows,$(OS)),$(HOST_$(KERNEL)))
 ARGS = $(filter-out $(firstword $(MAKECMDGOALS)),$(MAKECMDGOALS))
-.PHONY: help install system system-ubuntu system-mac system-windows toolchain tools hooks coverage sherpa setup export pocket neutts qwen3 voice speak tts annex gates release dist package docs docs-serve wake datasets bench report serve stt image up down build fmt lint bounds test backends check
+.PHONY: help install system system-ubuntu system-mac system-windows toolchain tools hooks coverage sherpa setup export pocket neutts qwen3 voice speak tts annex gates release dist package docs docs-serve wake datasets bench report serve stt image up down build fmt lint law bounds test backends check
 
 help:  ## list targets
 	@awk 'BEGIN{FS=":.*##"} /^[a-z][a-zA-Z0-9_-]*:.*##/{printf "  \033[32m%-9s\033[0m %s\n",$$1,$$2}' $(MAKEFILE_LIST)
@@ -174,6 +174,9 @@ fmt:  ## format the tree
 lint: sherpa  ## rustfmt check + clippy, warnings are errors
 	@cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 
+law:  ## e-law: the house law over the workspace
+	@law check
+
 bounds:  ## inner layers never import outer ones
 	@! grep -rnE 'crate::(audio|logger|models|runtime|settings)' evoice/core/src/config evoice/core/src/schema \
 	  && ! grep -rnE 'crate::config' evoice/core/src/schema \
@@ -201,7 +204,7 @@ gates:  ## every vars.* a workflow reads is declared, disabled, in .github/ci.va
 release:  ## release one service: make release SERVICE=stt|tts|both BUMP=patch|minor|major (full goes with it)
 	@gh workflow run release.yml -f service=$(SERVICE) -f bump=$(BUMP)
 
-check: lint bounds gates test  ## the local gate
+check: lint law bounds gates test  ## the local gate
 
 %:
 	@:

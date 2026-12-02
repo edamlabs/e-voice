@@ -54,7 +54,7 @@ impl<T> Deref for Lease<T> {
     type Target = T;
 
     fn deref(&self) -> &T {
-        // A lease holds its worker until `drop`; the `None` arm cannot run.
+        // ### A lease holds its worker until `drop`; the `None` arm cannot run.
         self.worker.as_ref().unwrap_or_else(|| std::process::abort())
     }
 }

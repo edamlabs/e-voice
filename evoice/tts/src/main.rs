@@ -266,7 +266,7 @@ impl Cli {
                     .map(|path| {
                         let extension = path.extension().and_then(|extension| extension.to_str());
                         let read = std::fs::read(&path)?;
-                        // The operator's own reference file: no duration limit.
+                        // ### The operator's own reference file: no duration limit.
                         let clip = AudioFile::decode(read, extension, runner.caps().rate, Duration::MAX)?;
                         let dir = ModelStore::open(&settings.tts.ops)?.dir(SPEAKER)?;
                         Ok::<_, MainError>(Similarity::open(&dir, &clip, runner.caps().rate)?)

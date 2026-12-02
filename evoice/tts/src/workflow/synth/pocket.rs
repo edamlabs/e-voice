@@ -591,7 +591,7 @@ impl PocketStream<'_> {
             .map(HostTensor::value)
             .collect::<Result<Vec<_>, _>>()?;
         let seconds = PocketSynth::common_count(tokens.len()) / 3.0 + 2.0;
-        // Upstream's budget: 3 tokens per second plus 2 s, in frames; small and positive.
+        // ### Upstream's budget: 3 tokens per second plus 2 s, in frames; small and positive.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let budget = (seconds * meta.frame_rate).ceil() as usize;
         Ok(Generation {

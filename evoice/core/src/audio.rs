@@ -360,8 +360,7 @@ impl AudioFile {
             .map_err(|error| fail(&error))?;
         let (mut ingest, mut output, mut interleaved) = (None::<AudioIngest>, Vec::new(), Vec::<f32>::new());
         loop {
-            // Streamed containers (MediaRecorder WebM: unknown-size segments, no cues) end in an
-            // unexpected EOF rather than a clean end of stream.
+            // ### Streamed containers (MediaRecorder WebM, no cues) end in an unexpected EOF, not a clean end.
             let packet = match format.next_packet() {
                 Ok(Some(packet)) => packet,
                 Ok(None) | Err(MediaError::ResetRequired) => break,
@@ -437,8 +436,8 @@ impl AudioFile {
     }
 }
 
-#[cfg(test)]
 #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+#[cfg(test)]
 mod tests {
     #[cfg(feature = "engine")]
     use std::path::PathBuf;
@@ -597,8 +596,7 @@ mod tests {
     fn test_file_decodes_every_openai_format_to_16k_mono() {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/resources/audio");
         let files = ["wav", "mp3", "m4a", "flac", "ogg", "opus", "webm"].map(|extension| format!("tone.{extension}"));
-        // What browsers' MediaRecorder writes: unknown-size WebM without cues, fragmented MP4, and
-        // WebKitGTK's fragmented MP4 with its header and last fragment header written twice.
+        // ### What recorders write: cue-less WebM, fragmented MP4, WebKitGTK's MP4 with its header written twice.
         let recorded = ["recorder.webm", "recorder.m4a", "webkit.m4a"].map(str::to_owned);
         for extension in files.iter().chain(&recorded) {
             let bytes = std::fs::read(dir.join(extension)).unwrap();

@@ -508,7 +508,7 @@ impl Runner {
                 }
                 spans
             };
-            // The one seam: `(transcription.await, runner.file_turns(..).await)` runs them in turn.
+            // ### The one seam: `(transcription.await, runner.file_turns(..).await)` runs them in turn.
             let (spans, turns) = tokio::join!(transcription, runner.file_turns(samples, diarization));
             let Some(spans) = spans else {
                 return;

@@ -11,6 +11,7 @@ use tokio::task::JoinHandle;
 use tokio_tungstenite::tungstenite::Message;
 
 use crate::daemon::{DaemonClient, DaemonError};
+use crate::term::{out, status};
 
 /// The languages the daemon has a reading script in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum, Serialize, Deserialize)]
@@ -170,7 +171,7 @@ impl AddArgs {
                     && let Ok(VoiceEvent::Recording { state }) = serde_json::from_str(&text)
                     && let Some(prompt) = VoicePrompt::of(state)
                 {
-                    eprintln!("{}", prompt.text(lang));
+                    status(format_args!("{}\n", prompt.text(lang)));
                 }
             }
         }))
@@ -215,8 +216,8 @@ impl AddArgs {
             .await?;
         let lang = script.lang;
         let text = self.text.clone().unwrap_or(script.text);
-        println!("{text}\n");
-        eprintln!("{}", VoicePrompt::Start.text(lang));
+        out(format_args!("{text}\n"))?;
+        status(format_args!("{}\n", VoicePrompt::Start.text(lang)));
         let mut lines = Self::run_lines();
         lines.recv().await;
         let events = self.run_events(lang).await;
@@ -232,9 +233,9 @@ impl AddArgs {
             events.abort();
         }
         let learned = learned?;
-        println!("learned {} ({:.1} s)", learned.id, learned.seconds);
-        println!("text: {}", learned.text.unwrap_or_default());
-        println!("transcript: {}", learned.transcript);
+        out(format_args!("learned {} ({:.1} s)", learned.id, learned.seconds))?;
+        out(format_args!("text: {}", learned.text.unwrap_or_default()))?;
+        out(format_args!("transcript: {}", learned.transcript))?;
         let say = json!({"text": script.sample, "voice": learned.id, "lang": lang});
         self.daemon.call::<Value>(Method::POST, "/speak", &say).await?;
         Ok(())

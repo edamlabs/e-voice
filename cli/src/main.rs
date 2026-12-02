@@ -6,6 +6,7 @@
 
 mod daemon;
 mod stt;
+mod term;
 mod tts;
 mod voice;
 mod wav;
@@ -17,6 +18,7 @@ use e_voice_device::host::CpalHost;
 
 use crate::daemon::{DaemonError, ListenArgs, SayArgs, StopArgs, TalkArgs};
 use crate::stt::{SttArgs, SttError};
+use crate::term::{out, status};
 use crate::tts::{TtsArgs, TtsError};
 use crate::voice::VoiceArgs;
 
@@ -28,6 +30,8 @@ enum CliError {
     Tts(#[from] TtsError),
     #[error(transparent)]
     Daemon(#[from] DaemonError),
+    #[error("write: {0}")]
+    Write(#[from] std::io::Error),
 }
 
 #[derive(Debug, Subcommand)]
@@ -65,10 +69,10 @@ async fn main() -> ExitCode {
         CliCommand::Tts(args) => args.run().await.map_err(CliError::from),
         CliCommand::Devices => CpalHost::inputs()
             .map_err(|error| CliError::from(SttError::from(error)))
-            .map(|devices| {
-                for (name, chosen) in devices {
-                    println!("{} {name}", if chosen { "*" } else { " " });
-                }
+            .and_then(|devices| {
+                devices.into_iter().try_for_each(|(name, chosen)| {
+                    out(format_args!("{} {name}", if chosen { "*" } else { " " })).map_err(CliError::from)
+                })
             }),
         CliCommand::Say(args) => args.run().await.map_err(CliError::from),
         CliCommand::Stop(args) => args.run().await.map_err(CliError::from),
@@ -79,7 +83,7 @@ async fn main() -> ExitCode {
     match outcome {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("ecli: {error}");
+            status(format_args!("ecli: {error}\n"));
             ExitCode::FAILURE
         }
     }

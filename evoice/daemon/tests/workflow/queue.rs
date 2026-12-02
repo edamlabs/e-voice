@@ -51,8 +51,7 @@ async fn test_say_resolves_only_after_the_device_has_played_everything() {
     assert_eq!(outcome, Outcome::Done);
     let took = started.elapsed();
     assert_eq!(id, 0);
-    // Each lead check before a frame also asks the fake device how much it holds, which uses up one of its three
-    // polls, so the drain itself sleeps at least once more.
+    // ### Each lead check also polls the fake device, using up one of its three polls: the drain sleeps once more.
     assert!(
         took >= Duration::from_millis(20),
         "the drain did not wait, took {took:?}"

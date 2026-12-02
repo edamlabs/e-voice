@@ -80,7 +80,7 @@ async fn send(socket: &mut RawWs, opcode: u8, payload: &[u8], pieces: Option<usi
     };
 }
 
-// ---- native /v1/stream ------------------------------------------------------------------------------
+// ##### NATIVE /v1/stream #####
 
 #[tokio::test(flavor = "multi_thread")]
 async fn test_native_one_byte_over_the_cap_closes_1009_with_the_reason() {
@@ -108,7 +108,7 @@ async fn test_native_exactly_at_the_cap_is_accepted_whole_or_fragmented() {
     }
 }
 
-// ---- Deepgram live /v1/listen -------------------------------------------------------------------------
+// ##### DEEPGRAM LIVE /v1/listen #####
 
 const LISTEN: &str = "/v1/listen?encoding=linear16&sample_rate=16000";
 
@@ -165,7 +165,7 @@ async fn test_deepgram_exactly_at_the_cap_is_accepted() {
     }
 }
 
-// ---- OpenAI realtime ----------------------------------------------------------------------------------
+// ##### OPENAI REALTIME #####
 
 const REALTIME: &str = "/v1/realtime?intent=transcription";
 

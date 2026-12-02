@@ -113,7 +113,7 @@ impl Diarize for SherpaDiarize {
             .process(audio)
             .ok_or(NodeError::Diarize(DiarizeStage::Process))?;
         let segments = result.sort_by_start_time();
-        // An empty read-back of a non-empty result is the runtime failing, not silence.
+        // ### An empty read-back of a non-empty result is the runtime failing, not silence.
         let expected = usize::try_from(result.num_segments()).unwrap_or(0);
         (segments.len() == expected)
             .then(|| segments.iter().map(Self::diarize_turn).collect::<Option<Vec<Turn>>>())

@@ -15,6 +15,7 @@ use tokio::task::JoinHandle;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 
+use crate::term::{out, status};
 use crate::wav::Wav;
 
 const CLEAR: &str = "\r\x1b[2K";
@@ -37,6 +38,8 @@ pub enum SttError {
     Socket(#[from] tokio_tungstenite::tungstenite::Error),
     #[error("server closed the stream: {0}")]
     Closed(String),
+    #[error("write: {0}")]
+    Write(#[from] std::io::Error),
 }
 
 impl SttError {
@@ -80,41 +83,42 @@ impl SttArgs {
     // ##### PRIVATE #####
 
     /// Prints one server event; returns whether a partial now occupies the status line.
-    fn run_render(&self, event: &Value, partial: bool, start: Instant) -> bool {
+    fn run_render(&self, event: &Value, partial: bool, start: Instant) -> Result<bool, SttError> {
         let kind = event.get("type").and_then(Value::as_str).unwrap_or_default();
         let text = event.get("text").and_then(Value::as_str).unwrap_or_default();
         let shown = match (self.structured, kind) {
             (true, _) => {
-                eprint!("{CLEAR}");
-                println!("{event}");
+                status(format_args!("{CLEAR}"));
+                out(format_args!("{event}"))?;
                 false
             }
             (false, "partial") => {
-                eprint!("{CLEAR}{DIM}{text}{RESET}");
+                status(format_args!("{CLEAR}{DIM}{text}{RESET}"));
                 true
             }
             (false, "final") => {
-                eprint!("{CLEAR}");
+                status(format_args!("{CLEAR}"));
                 if !text.is_empty() {
-                    println!("{text}");
+                    out(format_args!("{text}"))?;
                     let end = event.pointer("/span/end").and_then(Value::as_f64).unwrap_or_default() / 16_000.0;
                     let lag = start.elapsed().as_secs_f64() - end;
                     let emotion = event
                         .pointer("/emotion/label")
                         .and_then(Value::as_str)
                         .unwrap_or("unknown");
-                    eprintln!("{DIM}  ↳ {lag:.2} s after speech ended · {emotion}{RESET}");
+                    status(format_args!(
+                        "{DIM}  ↳ {lag:.2} s after speech ended · {emotion}{RESET}\n"
+                    ));
                 }
                 false
             }
             (false, "wake") => {
-                eprintln!("{CLEAR}{DIM}· wake{RESET}");
+                status(format_args!("{CLEAR}{DIM}· wake{RESET}\n"));
                 false
             }
             (false, _) => partial,
         };
-        std::io::stderr().flush().ok();
-        shown
+        Ok(shown)
     }
 
     fn run_meter(peak: f32) -> String {
@@ -196,10 +200,10 @@ impl SttArgs {
                     quiet = if peak < 1e-4 { quiet.saturating_add(1) } else { 0 };
                     if quiet >= 15 && !warned {
                         warned = true;
-                        eprintln!("{CLEAR}ecli: {name:?} has been digitally silent for 3 s; list inputs with `ecli devices` and pick one with --device");
+                        status(format_args!("{CLEAR}ecli: {name:?} has been digitally silent for 3 s; list inputs with `ecli devices` and pick one with --device\n"));
                     }
                     if metered && !partial {
-                        eprint!("{}", Self::run_meter(peak));
+                        status(format_args!("{}", Self::run_meter(peak)));
                         std::io::stderr().flush().ok();
                     }
                     continue;
@@ -209,7 +213,7 @@ impl SttArgs {
             match message? {
                 Message::Text(text) => {
                     let event: Value = serde_json::from_str(&text).unwrap_or(Value::String(text.to_string()));
-                    partial = self.run_render(&event, partial, start);
+                    partial = self.run_render(&event, partial, start)?;
                 }
                 Message::Close(Some(frame)) if u16::from(frame.code) != 1000 => {
                     return Err(SttError::Closed(format!("{} {}", u16::from(frame.code), frame.reason)));
@@ -240,14 +244,17 @@ impl SttArgs {
                             .collect();
                         chunks_tx.try_send(bytes).ok();
                     },
-                    |error| eprintln!("ecli: microphone: {error}"),
+                    |error| status(format_args!("ecli: microphone: {error}\n")),
                 )?;
-                eprintln!("{DIM}ecli · {} · {} Hz · Ctrl+C to finish{RESET}", mic.name, mic.rate);
+                status(format_args!(
+                    "{DIM}ecli · {} · {} Hz · Ctrl+C to finish{RESET}\n",
+                    mic.name, mic.rate
+                ));
                 if mic.name.starts_with(MONITOR) {
-                    eprintln!(
-                        "ecli: {:?} is a playback monitor (what your speakers play), not a microphone; pick one with --device (see `ecli devices`)",
+                    status(format_args!(
+                        "ecli: {:?} is a playback monitor (what your speakers play), not a microphone; pick one with --device (see `ecli devices`)\n",
                         mic.name
-                    );
+                    ));
                 }
                 let rate = mic.rate;
                 (Some(mic), rate)
@@ -274,13 +281,13 @@ impl SttArgs {
         let start = Instant::now();
         let sender = Self::run_send(chunks_rx, sink, self.run_recorder(rate)?);
         let outcome = self.run_listen(source, tap, start).await;
-        eprint!("{CLEAR}");
+        status(format_args!("{CLEAR}"));
         if let Ok(Ok((sent, peak))) = sender.await {
             let level = 20.0 * (peak.max(1) as f32 / 32_768.0).log10();
-            eprintln!(
-                "{DIM}ecli · sent {:.1} s · peak {level:.1} dBFS{RESET}",
+            status(format_args!(
+                "{DIM}ecli · sent {:.1} s · peak {level:.1} dBFS{RESET}\n",
                 sent as f32 / rate as f32
-            );
+            ));
         }
         outcome
     }

@@ -6,8 +6,7 @@ use std::path::{Path, PathBuf};
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    // Releases are git tags; CI passes the tag as E_VOICE_VERSION (outside the EVOICE_ settings prefix,
-    // since cargo run exports it), local builds use the crate version.
+    // ### Releases are git tags: CI passes E_VOICE_VERSION (outside the EVOICE_ prefix), local builds use the crate version.
     println!("cargo:rerun-if-env-changed=E_VOICE_VERSION");
     let version = std::env::var("E_VOICE_VERSION")
         .ok()
