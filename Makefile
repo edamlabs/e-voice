@@ -13,6 +13,7 @@ export LD_LIBRARY_PATH := $(CURDIR)/data/ops/sherpa/lib$(if $(LD_LIBRARY_PATH),:
 export DYLD_LIBRARY_PATH := $(CURDIR)/data/ops/sherpa/lib$(if $(DYLD_LIBRARY_PATH),:$(DYLD_LIBRARY_PATH))
 SHELL := bash
 PREK_VERSION ?= 0.5.4
+LAW_VERSION ?= 0.5.7
 ZENSICAL_VERSION ?= 0.0.67
 COVERAGE ?= 90
 BUMP ?= patch
@@ -175,7 +176,7 @@ lint: sherpa  ## rustfmt check + clippy, warnings are errors
 	@cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 
 law:  ## e-law: the house law over the workspace
-	@law check
+	@uvx --from e-law==$(LAW_VERSION) law check
 
 bounds:  ## inner layers never import outer ones
 	@! grep -rnE 'crate::(audio|logger|models|runtime|settings)' evoice/core/src/config evoice/core/src/schema \
