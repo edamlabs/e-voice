@@ -4,6 +4,9 @@
     "config:recommended",
     ":dependencyDashboard"
   ],
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": true,
   "enabledManagers": [
     "cargo",
     "dockerfile",
@@ -133,7 +136,5 @@
       ],
       "automerge": true
     }
-  ],
-  "platformAutomerge": true,
-  "automergeType": "pr"
+  ]
 }
