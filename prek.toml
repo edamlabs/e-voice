@@ -33,6 +33,17 @@ hooks = [
     pass_filenames = false
   },
   {
+    id = "law",
+    name = "e-law",
+    entry = "make -s law",
+    language = "system",
+    types_or = [
+      "python",
+      "rust"
+    ],
+    pass_filenames = false
+  },
+  {
     id = "bounds",
     name = "layer boundaries",
     entry = "make -s bounds",

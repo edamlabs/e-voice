@@ -85,8 +85,8 @@ impl Settings {
     }
 }
 
-#[cfg(test)]
 #[allow(clippy::result_large_err)]
+#[cfg(test)]
 mod tests {
     use std::path::PathBuf;
 

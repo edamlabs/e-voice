@@ -305,7 +305,7 @@ pub async fn prerecorded(
     headers: HeaderMap,
     body: Result<Bytes, BytesRejection>,
 ) -> Result<Json<ListenResponse>, DeepgramError> {
-    // A body past `upload` answers in Deepgram's envelope, not axum's plain text.
+    // ### A body past `upload` answers in Deepgram's envelope, not axum's plain text.
     let body = body.map_err(|rejection| DeepgramError {
         status: rejection.status(),
         message: rejection.body_text(),

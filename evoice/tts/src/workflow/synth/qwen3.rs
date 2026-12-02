@@ -963,8 +963,8 @@ impl Iterator for Qwen3Stream<'_> {
     }
 }
 
-#[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::cast_precision_loss)]
+#[cfg(test)]
 mod tests {
     use std::path::PathBuf;
 

@@ -1,0 +1,8 @@
+catalog = ["eager", "rust/eager"]
+roots = ["evoice", "cli"]
+
+[[exception]]
+rule = "banks.no-print-macro"
+path = "evoice/core/link.rs"
+reason = "The workspace build script (build = \"../core/link.rs\" in four Cargo.toml): cargo reads its println!(\"cargo:…\") lines, the only channel it offers."
+approved = "damien (02/12, edamlabs audit)"

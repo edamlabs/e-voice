@@ -43,7 +43,7 @@ pub async fn transcriptions(State(state): State<AppState>, multipart: Multipart)
     let form = OpenaiForm::parse(multipart, state.lang, state.emotion).await?;
     tracing::info!(lang = ?form.lang, model = ?form.model, format = ?form.format, stream = form.stream, "openai.transcription");
     let (lang, tags, asked) = (form.lang, form.emotion.tags(), form.format.diarization());
-    // A diarized shape without speakers would be a lie: refused while the node is off.
+    // ### A diarized shape without speakers would be a lie: refused while the node is off.
     let diarization = match (asked, Batch::diarization(&state, asked)) {
         (Diarization::Run, Diarization::Skip) => {
             return Err(OpenaiError::invalid(
@@ -63,7 +63,7 @@ pub async fn transcriptions(State(state): State<AppState>, multipart: Multipart)
             diarization,
         )
         .await?;
-        // Spoken finals are kept only when speakers were asked: they are rendered once those arrive.
+        // ### Spoken finals are kept only when speakers were asked: they are rendered once those arrive.
         let spoken = Transcript {
             lang,
             samples: 0,

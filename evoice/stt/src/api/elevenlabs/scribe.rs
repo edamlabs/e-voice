@@ -163,7 +163,7 @@ pub async fn scribe(
                 "end": Transcript::seconds(segment.span.end),
                 "type": "word",
             });
-            // Asked speakers: the key always present, null where no voice overlaps the segment.
+            // ### Asked speakers: the key always present, null where no voice overlaps the segment.
             if let (Some(object), Diarization::Run) = (word.as_object_mut(), diarization) {
                 let speaker = segment.speaker.map(|speaker| format!("speaker_{}", speaker.0));
                 object.insert("speaker_id".to_owned(), json!(speaker));

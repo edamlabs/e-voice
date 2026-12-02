@@ -13,6 +13,8 @@ use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite::Message;
 
+use crate::term::status;
+
 const DIM: &str = "\x1b[2m";
 const RESET: &str = "\x1b[0m";
 
@@ -78,14 +80,14 @@ impl TtsArgs {
         if let (Some(speaker), Some(rate)) = (speaker, NonZeroU32::new(rate))
             && let Err(error) = speaker.push(samples, rate)
         {
-            eprintln!("ecli: speaker: {error}");
+            status(format_args!("ecli: speaker: {error}\n"));
         }
     }
 
     /// Ends a sentence or the stream: the resampler's tail plays.
     fn run_finish(speaker: Option<&CpalPlayback>) {
         if let Some(Err(error)) = speaker.map(Playback::finish) {
-            eprintln!("ecli: speaker: {error}");
+            status(format_args!("ecli: speaker: {error}\n"));
         }
     }
 
@@ -113,7 +115,9 @@ impl TtsArgs {
         let speaker = if self.mute {
             None
         } else {
-            Some(CpalPlayback::open(None, |error| eprintln!("ecli: speaker: {error}"))?)
+            Some(CpalPlayback::open(None, |error| {
+                status(format_args!("ecli: speaker: {error}\n"));
+            })?)
         };
         let (lines, mut typed) = mpsc::channel::<Option<String>>(16);
         match self.text.clone() {
@@ -164,16 +168,16 @@ impl TtsArgs {
                                         hound::WavWriter::create(path, spec)
                                     })
                                     .transpose()?;
-                                eprintln!("{DIM}ready · {} Hz · voice {}{RESET}", rate, field("voice"));
+                                status(format_args!("{DIM}ready · {} Hz · voice {}{RESET}\n", rate, field("voice")));
                             }
-                            "start" => eprintln!("{DIM}▶ {}{RESET}", field("text").as_str().unwrap_or_default()),
+                            "start" => status(format_args!("{DIM}▶ {}{RESET}\n", field("text").as_str().unwrap_or_default())),
                             "end" => {
                                 if !field("error").is_null() {
-                                    eprintln!("{DIM}■ {}{RESET}", field("error"));
+                                    status(format_args!("{DIM}■ {}{RESET}\n", field("error")));
                                 }
                                 Self::run_finish(speaker.as_ref());
                             }
-                            "error" => eprintln!("ecli: {}", field("message")),
+                            "error" => status(format_args!("ecli: {}\n", field("message"))),
                             "closed" => break,
                             _ => {}
                         }
@@ -187,7 +191,10 @@ impl TtsArgs {
                 },
             }
         }
-        eprintln!("{DIM}first audio {} ms{RESET}", first.unwrap_or_default().as_millis());
+        status(format_args!(
+            "{DIM}first audio {} ms{RESET}\n",
+            first.unwrap_or_default().as_millis()
+        ));
         if let Some(writer) = recorder {
             writer.finalize()?;
         }

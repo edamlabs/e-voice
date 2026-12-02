@@ -195,12 +195,16 @@ fn prose(text: &str) -> String {
     for line in text.split('\n') {
         let start = line.trim_start_matches(' ');
         let fence = line.len() - start.len() <= 3 && (start.starts_with("```") || start.starts_with("~~~"));
-        if fence {
-            fenced = !fenced;
-            out.push('\n');
-        } else if !fenced {
-            out.push_str(line.trim_end_matches('\r'));
-            out.push('\n');
+        match (fence, fenced) {
+            (true, _) => {
+                fenced = !fenced;
+                out.push('\n');
+            }
+            (false, false) => {
+                out.push_str(line.trim_end_matches('\r'));
+                out.push('\n');
+            }
+            (false, true) => {}
         }
     }
     out

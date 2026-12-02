@@ -7,6 +7,8 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
+use crate::term::out;
+
 /// The longest a connect to the daemon may take: it is local, so past this it is not running.
 const CONNECT: Duration = Duration::from_secs(5);
 
@@ -18,6 +20,8 @@ pub enum DaemonError {
     Refused { status: u16, message: String },
     #[error("unreadable answer from the daemon: {0}")]
     Answer(String),
+    #[error("write: {0}")]
+    Write(#[from] std::io::Error),
 }
 
 /// `POST /speak`'s answer.
@@ -114,7 +118,7 @@ impl SayArgs {
     pub async fn run(self) -> Result<(), DaemonError> {
         let body = json!({"text": self.text, "voice": self.voice, "lang": self.lang});
         let spoken: Spoken = self.daemon.call(Method::POST, "/speak", &body).await?;
-        println!("{} {}", spoken.outcome, spoken.id);
+        out(format_args!("{} {}", spoken.outcome, spoken.id))?;
         Ok(())
     }
 }
@@ -133,8 +137,8 @@ impl StopArgs {
     pub async fn run(self) -> Result<(), DaemonError> {
         let halted: Halted = self.daemon.call(Method::POST, "/stop", &json!({})).await?;
         match halted.stopped {
-            Some(id) => println!("stopped {id}, dropped {}", halted.dropped),
-            None => println!("nothing playing"),
+            Some(id) => out(format_args!("stopped {id}, dropped {}", halted.dropped))?,
+            None => out(format_args!("nothing playing"))?,
         }
         Ok(())
     }
@@ -166,7 +170,7 @@ impl ListenArgs {
             .ok_or_else(|| DaemonError::Answer(heard.to_string()))?;
         let structured = self.structured;
         let line: String = if structured { heard.to_string() } else { text.into() };
-        println!("{line}");
+        out(format_args!("{line}"))?;
         Ok(())
     }
 }
@@ -205,7 +209,7 @@ impl TalkArgs {
             TalkAction::Stop => Method::DELETE,
         };
         let talking: Talking = self.daemon.call(method, "/talk", &json!({})).await?;
-        println!("{}", talking.state);
+        out(format_args!("{}", talking.state))?;
         Ok(())
     }
 }

@@ -124,7 +124,7 @@ impl Suite {
                 .extension()
                 .and_then(|extension| extension.to_str())
                 .map(str::to_owned);
-            // The operator's own manifest files: no duration limit.
+            // ### The operator's own manifest files: no duration limit.
             AudioFile::decode(bytes, extension.as_deref(), RATE, Duration::MAX).map_err(|error| error.to_string())
         })
         .await
