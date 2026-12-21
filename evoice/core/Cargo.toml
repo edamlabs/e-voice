@@ -37,7 +37,7 @@ hex = { version = "0.4.3", optional = true }
 ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-27", "tracing"], optional = true }
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "stream"], optional = true }
 rubato = "5.1.1"
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 sha2 = { version = "0.11.3", optional = true }
 sherpa-onnx = { version = "1.13.8", default-features = false, features = ["shared"], optional = true }
 symphonia = { version = "0.6.1", default-features = false, features = ["wav", "pcm", "mp3", "aac", "isomp4", "flac", "ogg", "vorbis", "mkv", "opt-simd"], optional = true }
@@ -45,16 +45,16 @@ symphonia-adapter-libopus = { version = "0.3.0", optional = true }
 tar = { version = "0.4.47", optional = true }
 tempfile = { version = "3.27.0", optional = true }
 thiserror = "2.0.21"
-tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "fs", "io-util", "sync"], optional = true }
-tracing = "0.1.44"
-tracing-appender = "0.2.5"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "fs", "io-util", "sync"], optional = true }
+tracing = "0.1.45"
+tracing-appender = "0.2.6"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter", "json"] }
 utoipa = { version = "6.0.0", features = ["axum_extras"] }
 walkdir = { version = "2.5.1", optional = true }
 
 [dev-dependencies]
 figment = { version = "0.10.19", features = ["test", "toml", "env"] }
-tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "fs", "io-util", "sync", "time"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "fs", "io-util", "sync", "time"] }
 wiremock = "0.6.5"
 
 [lints]
