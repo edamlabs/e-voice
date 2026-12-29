@@ -3,7 +3,7 @@
 # Build context is the repository root. Build steps are the Makefile's: `system`, `sherpa`, `dist`.
 
 ##### BASES #####
-ARG CHEF=lukemathwalker/cargo-chef:latest-rust-1.100-slim-trixie@sha256:155d5eaab858c31da5cb7eb8fcd7f14c9efd084c60f47b46708eb0a13a5b75fe
+ARG CHEF=lukemathwalker/cargo-chef:latest-rust-1.101-slim-trixie@sha256:04c119f87d09ec2986cf96a7c6a538331fe47ee98ca0264910c9bab1043efccf
 ARG RUNTIME=debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 ##### TOOLCHAIN #####
